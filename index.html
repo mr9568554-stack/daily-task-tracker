@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Task Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="container">
+    <h1>✅ Daily Task Tracker</h1>
+    <p class="date" id="todayDate"></p>
+
+    <div class="task-box">
+      <input type="text" id="taskInput" placeholder="Enter a task..." />
+      <button id="addBtn">Add</button>
+    </div>
+
+    <div id="taskList"></div>
+
+    <!-- ✅ HISTORY SECTION -->
+    <div class="history">
+      <h2>📅 History</h2>
+      <p>Choose date to see completed tasks:</p>
+      <input type="date" id="historyDate" />
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
