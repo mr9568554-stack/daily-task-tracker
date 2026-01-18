@@ -28,6 +28,32 @@
     </div>
   </div>
 
-  <script src="script.js"></script>
+  
+  <!-- ✅ Task History Modal -->
+<div id="taskModal" class="modal">
+  <div class="modal-content">
+    <span id="closeModal" class="close">&times;</span>
+
+    <h2 id="modalTaskName">Task History</h2>
+
+    <label>Select date:</label>
+    <input type="date" id="modalDate" />
+
+    <div class="modal-row">
+      <input type="checkbox" id="modalDone" />
+      <label for="modalDone">Done on selected date</label>
+    </div>
+
+    <h3>Last 30 Days History</h3>
+    <div id="modalHistoryList"></div>
+  </div>
+</div>
+<h3 style="margin-top:15px;">📊 Completion (Last 7 Days)</h3>
+    <div id="modalGraph"></div>
+  </div>
+</div>
+
+<!-- ✅ script always last -->
+<script src="script.js"></script>
 </body>
 </html>

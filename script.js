@@ -27,6 +27,16 @@ const taskInput = document.getElementById("taskInput");
 const addBtn = document.getElementById("addBtn");
 const taskList = document.getElementById("taskList");
 const todayDate = document.getElementById("todayDate");
+// ✅ MODAL ELEMENTS (Task history popup)
+const taskModal = document.getElementById("taskModal");
+const closeModal = document.getElementById("closeModal");
+const modalTaskName = document.getElementById("modalTaskName");
+const modalDate = document.getElementById("modalDate");
+const modalDone = document.getElementById("modalDone");
+const modalHistoryList = document.getElementById("modalHistoryList");
+const modalGraph = document.getElementById("modalGraph");
+
+let currentModalTask = "";
 
 const historyDate = document.getElementById("historyDate");
 const historyList = document.getElementById("historyList");
@@ -66,7 +76,14 @@ function renderTasks() {
         <button class="deleteBtn">❌</button>
       </div>
     `;
-
+// ✅ Task text click -> open history modal
+const taskText = div.querySelector(".taskText");
+if (taskText) {
+  taskText.style.cursor = "pointer";
+  taskText.addEventListener("click", () => {
+    openTaskHistory(task);
+  });
+}
     // ✅ checkbox toggle
     div.querySelector("input").addEventListener("change", () => {
       dailyStatus[key] = !dailyStatus[key];
@@ -128,6 +145,7 @@ addBtn.addEventListener("click", () => {
 });
 
 // ✅ HISTORY SECTION FUNCTION
+
 function renderHistory() {
   historyList.innerHTML = "";
 
@@ -160,3 +178,165 @@ historyDate.value = today;
 
 renderTasks();
 renderHistory();
+function openTaskHistory(task) {
+  currentModalTask = task;
+  modalTaskName.innerText = "📌 " + task + " History";
+
+  // default date = today
+  modalDate.value = today;
+
+  updateModalCheckbox();
+  renderModalHistory();
+
+  taskModal.style.display = "block";
+}
+
+function updateModalCheckbox() {
+  const key = modalDate.value + "_" + currentModalTask;
+  modalDone.checked = dailyStatus[key] === true;
+}
+
+function renderModalHistory() {
+  modalHistoryList.innerHTML = "";
+
+  const days = 30;
+  for (let i = 0; i < days; i++) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const dateStr = d.toISOString().slice(0, 10);
+
+    const key = dateStr + "_" + currentModalTask;
+    const done = dailyStatus[key] === true;
+
+    const div = document.createElement("div");
+    div.className = "historyItem";
+    div.innerHTML = `<span>${dateStr}</span> <b>${done ? "✅ Done" : "❌ Not Done"}</b>`;
+    modalHistoryList.appendChild(div);
+  }
+}
+
+// ✅ close modal
+closeModal.addEventListener("click", () => {
+  taskModal.style.display = "none";
+});
+
+// ✅ change date in modal
+modalDate.addEventListener("change", () => {
+  updateModalCheckbox();
+});
+
+// ✅ tick/untick in modal (update old dates too)
+modalDone.addEventListener("change", () => {
+  const key = modalDate.value + "_" + currentModalTask;
+  dailyStatus[key] = modalDone.checked;
+  saveData();
+  renderTasks();
+  renderHistory();
+  renderModalHistory();
+});
+
+// close when click outside
+window.addEventListener("click", (e) => {
+  if (e.target === taskModal) taskModal.style.display = "none";
+});
+function openTaskHistory(task) {
+  currentModalTask = task;
+  modalTaskName.innerText = "📌 " + task + " History";
+  modalDate.value = today;
+
+  updateModalCheckbox();
+  renderModalHistory();
+
+  taskModal.style.display = "block";
+}
+function openTaskHistory(task) {
+  // ✅ safety check
+  if (!taskModal) {
+    alert("Modal HTML missing in index.html");
+    return;
+  }
+
+  currentModalTask = task;
+  modalTaskName.innerText = "📌 " + task + " History";
+
+  modalDate.value = today;
+
+  updateModalCheckbox();
+  renderModalHistory();
+  renderModalGraph();
+
+  taskModal.style.display = "block";
+}
+
+function updateModalCheckbox() {
+  const key = modalDate.value + "_" + currentModalTask;
+  modalDone.checked = dailyStatus[key] === true;
+}
+
+function renderModalHistory() {
+  modalHistoryList.innerHTML = "";
+
+  for (let i = 0; i < 30; i++) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const dateStr = d.toISOString().slice(0, 10);
+
+    const key = dateStr + "_" + currentModalTask;
+    const done = dailyStatus[key] === true;
+
+    const div = document.createElement("div");
+    div.className = "historyItem";
+    div.innerHTML = `<span>${dateStr}</span><b>${done ? "✅ Done" : "❌ Not Done"}</b>`;
+    modalHistoryList.appendChild(div);
+  }
+}
+
+function renderModalGraph() {
+  modalGraph.innerHTML = "";
+
+  // ✅ 7 days mini graph
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const dateStr = d.toISOString().slice(0, 10);
+
+    const key = dateStr + "_" + currentModalTask;
+    const done = dailyStatus[key] === true;
+
+    const div = document.createElement("div");
+    div.className = "bar";
+    div.innerHTML = `<span>${dateStr}</span><b>${done ? "✅" : "❌"}</b>`;
+    modalGraph.appendChild(div);
+  }
+}
+
+// ✅ close modal
+if (closeModal) {
+  closeModal.addEventListener("click", () => {
+    taskModal.style.display = "none";
+  });
+}
+
+if (modalDate) {
+  modalDate.addEventListener("change", () => {
+    updateModalCheckbox();
+  });
+}
+
+// ✅ update old dates from modal
+if (modalDone) {
+  modalDone.addEventListener("change", () => {
+    const key = modalDate.value + "_" + currentModalTask;
+    dailyStatus[key] = modalDone.checked;
+    saveData();
+    renderTasks();
+    renderHistory();
+    renderModalHistory();
+    renderModalGraph();
+  });
+}
+
+// ✅ close when click outside
+window.addEventListener("click", (e) => {
+  if (e.target === taskModal) taskModal.style.display = "none";
+});
